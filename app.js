@@ -678,7 +678,7 @@
       sheet.classList.remove('is-open');
       sheet.setAttribute('aria-hidden', 'true');
     }
-    ['btnSheet', 'btnPreviewSheet'].forEach(function (id) {
+    ['btnSheet', 'btnPreviewSheet', 'btnFabPreview'].forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.addEventListener('click', open);
     });
