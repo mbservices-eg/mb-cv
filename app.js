@@ -5,19 +5,21 @@
   var LS_KEY = 'mbcv_v1';
 
   var PALETTES = [
-    { id: 'navy',   name: 'كحلي',  ac: '#0b3d91', acd: '#082b6b', acs: '#e8effb' },
-    { id: 'blue',   name: 'أزرق',  ac: '#1a73e8', acd: '#1257b8', acs: '#e7f0fe' },
-    { id: 'green',  name: 'أخضر',  ac: '#0f6b4f', acd: '#0a4d39', acs: '#e6f4ef' },
-    { id: 'wine',   name: 'عنابي', ac: '#7b1e3b', acd: '#5c1529', acs: '#f7e9ee' },
-    { id: 'gold',   name: 'ذهبي',  ac: '#a97a08', acd: '#7d5a05', acs: '#fbf1d8' },
-    { id: 'slate',  name: 'رمادي', ac: '#334155', acd: '#1e293b', acs: '#eef2f7' }
+    { id: 'navy',    name: 'كحلي',    ac: '#12324f', acd: '#0b2033', acs: '#eef3f8' },
+    { id: 'gold',    name: 'ذهبي',    ac: '#8a6a1f', acd: '#6b5116', acs: '#f8f2e2' },
+    { id: 'charcoal',name: 'فحمي',    ac: '#2b3440', acd: '#1b222b', acs: '#eff1f4' },
+    { id: 'olive',   name: 'أخضر زيتي',ac: '#4b5d3a', acd: '#39472c', acs: '#f0f3ec' },
+    { id: 'wine',    name: 'عنابي',   ac: '#6d2233', acd: '#521826', acs: '#f7ebee' },
+    { id: 'teal',    name: 'بترولي',  ac: '#0f4c5c', acd: '#0a3742', acs: '#e9f2f4' }
   ];
 
   var TEMPLATES = [
-    { id: 'modern',   name: 'حديث' },
-    { id: 'classic',  name: 'كلاسيك' },
-    { id: 'creative', name: 'إبداعي' },
-    { id: 'minimal',  name: 'بسيط أنيق' }
+    { id: 'exec',     name: 'تنفيذي' },
+    { id: 'bold',     name: 'هيدر عريض' },
+    { id: 'timeline', name: 'تايم لاين' },
+    { id: 'elegant',  name: 'مينيمال راقي' },
+    { id: 'blocks',   name: 'بلوكات' },
+    { id: 'academic', name: 'أكاديمي' }
   ];
 
   var LABELS = {
@@ -79,7 +81,7 @@
   /* ---------- state ---------- */
   function blank() {
     return {
-      template: 'modern', palette: 'navy', lang: 'ar', step: 0,
+      template: 'exec', palette: 'navy', lang: 'ar', step: 0,
       data: {
         name: '', title: '', phone: '', email: '', city: '', link: '', photo: '',
         summary: '',
@@ -98,7 +100,7 @@
       if (!raw) return;
       var saved = JSON.parse(raw);
       if (!saved || !saved.data) return;
-      S.template = saved.template || 'modern';
+      S.template = saved.template || 'exec';
       S.palette = saved.palette || 'navy';
       S.lang = saved.lang || 'ar';
       Object.keys(S.data).forEach(function (k) {
@@ -380,7 +382,7 @@
 
   function secSummary(d, L) {
     if (!has(d.summary)) return '';
-    return '<section class="cv-sec"><h2>' + L.summary + '</h2><p class="lead">' + nl2br(d.summary) + '</p></section>';
+    return '<section class="cv-sec" data-k="summary"><h2>' + L.summary + '</h2><p class="lead">' + nl2br(d.summary) + '</p></section>';
   }
 
   function secExperience(d, L) {
@@ -399,7 +401,7 @@
         (date ? '<span class="cv-item-date">' + esc(date) + '</span>' : '') + '</div>' +
         (sub ? '<div class="cv-item-sub">' + sub + '</div>' : '') + bullets + '</div>';
     }).join('');
-    return '<section class="cv-sec"><h2>' + L.experience + '</h2>' + items + '</section>';
+    return '<section class="cv-sec" data-k="experience"><h2>' + L.experience + '</h2>' + items + '</section>';
   }
 
   function secEducation(d, L) {
@@ -413,19 +415,19 @@
         (date ? '<span class="cv-item-date">' + esc(date) + '</span>' : '') + '</div>' +
         (sub ? '<div class="cv-item-sub">' + sub + '</div>' : '') + '</div>';
     }).join('');
-    return '<section class="cv-sec"><h2>' + L.education + '</h2>' + items + '</section>';
+    return '<section class="cv-sec" data-k="education"><h2>' + L.education + '</h2>' + items + '</section>';
   }
 
   function secSkills(d, L) {
     if (!d.skills || !d.skills.length) return '';
-    return '<section class="cv-sec"><h2>' + L.skills + '</h2><div class="cv-skills">' +
+    return '<section class="cv-sec" data-k="skills"><h2>' + L.skills + '</h2><div class="cv-skills">' +
       d.skills.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div></section>';
   }
 
   function secLanguages(d, L) {
     var list = (d.languages || []).filter(function (x) { return has(x.name); });
     if (!list.length) return '';
-    return '<section class="cv-sec"><h2>' + L.languages + '</h2>' + list.map(function (x) {
+    return '<section class="cv-sec" data-k="languages"><h2>' + L.languages + '</h2>' + list.map(function (x) {
       var lv = +x.level || 4;
       var bars = '<span class="bars">';
       for (var i = 1; i <= 5; i++) bars += '<i class="' + (i <= lv ? 'on' : '') + '"></i>';
@@ -437,7 +439,7 @@
   function secCourses(d, L) {
     var list = (d.courses || []).filter(function (x) { return has(x.name); });
     if (!list.length) return '';
-    return '<section class="cv-sec"><h2>' + L.courses + '</h2>' + list.map(function (x) {
+    return '<section class="cv-sec" data-k="courses"><h2>' + L.courses + '</h2>' + list.map(function (x) {
       return '<div class="cv-course"><b>' + esc(x.name) + (has(x.provider) ? ' — ' + esc(x.provider) : '') + '</b>' +
         (has(x.year) ? '<span>' + esc(x.year) + '</span>' : '') + '</div>';
     }).join('') + '</section>';
@@ -446,53 +448,74 @@
   function secProjects(d, L) {
     var list = (d.projects || []).filter(function (x) { return has(x.name) || has(x.desc); });
     if (!list.length) return '';
-    return '<section class="cv-sec"><h2>' + L.projects + '</h2>' + list.map(function (x) {
+    return '<section class="cv-sec" data-k="projects"><h2>' + L.projects + '</h2>' + list.map(function (x) {
       return '<div class="cv-proj"><b>' + esc(x.name) + '</b>' +
         (has(x.desc) ? '<p>' + nl2br(x.desc) + '</p>' : '') + '</div>';
     }).join('') + '</section>';
   }
 
-  function headerHTML(d, L, mode) {
+  function headHTML(d, L, opts) {
+    opts = opts || {};
     var photo = has(d.photo) ? '<div class="cv-photo"><img src="' + d.photo + '" alt=""></div>' : '';
-    var main = '<div class="cv-head-main">' +
-      '<h1 class="cv-name">' + esc(has(d.name) ? d.name : L.name) + '</h1>' +
-      (has(d.title) ? '<p class="cv-role">' + esc(d.title) + '</p>' : '<p class="cv-role">' + L.role + '</p>') +
-      contactList(d) + '</div>';
-    if (mode === 'creative') return '<header class="cv-head">' + main + photo + '</header>';
-    return '<header class="cv-head">' + main + photo + '</header>';
+    var name = '<h1 class="cv-name">' + esc(has(d.name) ? d.name : L.name) + '</h1>';
+    var role = '<p class="cv-role">' + esc(has(d.title) ? d.title : L.role) + '</p>';
+    var contact = opts.noContact ? '' : contactList(d);
+    var inner = '<div class="cv-head-main">' + name + role + contact + '</div>';
+    if (opts.photoFirst) return '<header class="cv-head">' + photo + inner + '</header>';
+    return '<header class="cv-head">' + inner + photo + '</header>';
   }
 
   function signHTML(L) {
     return '<div class="cv-sign"><span>' + L.sign + '</span><span class="cv-sign-name">MR Basem Wageih</span></div>';
   }
 
-  function cvHTML() {
-    var d = isDemo() ? SAMPLE : S.data;
-    var L = LABELS[S.lang] || LABELS.ar;
-    var p = palette();
-    var tpl = S.template;
-    var dir = S.lang === 'en' ? 'ltr' : 'rtl';
+  function cvHTMLFor(tpl, data, lang, pal) {
+    var d = data || (isDemo() ? SAMPLE : S.data);
+    var L = LABELS[lang || S.lang] || LABELS.ar;
+    var p = pal || palette();
+    var dir = (lang || S.lang) === 'en' ? 'ltr' : 'rtl';
 
-    var mainParts, sideParts, bodyClass = '';
     var sum = secSummary(d, L), exp = secExperience(d, L), edu = secEducation(d, L);
     var sk = secSkills(d, L), lg = secLanguages(d, L), co = secCourses(d, L), pr = secProjects(d, L);
 
-    if (tpl === 'modern' || tpl === 'creative') {
-      mainParts = sum + exp + edu + pr;
-      sideParts = sk + lg + co;
+    var body = '';
+    if (tpl === 'exec') {
+      body = '<div class="cv-body">' +
+        '<div class="cv-main">' + headHTML(d, L, { noContact: true }) + sum + exp + edu + pr + '</div>' +
+        '<aside class="cv-side">' +
+          (has(d.photo) ? '<div class="cv-photo"><img src="' + d.photo + '" alt=""></div>' : '') +
+          '<div class="cv-sec" data-k="contact"><h2>' + (L === LABELS.en ? 'Contact' : 'بيانات الاتصال') + '</h2>' + contactList(d) + '</div>' +
+          sk + lg + co +
+        '</aside>' +
+        '</div>';
+    } else if (tpl === 'bold' || tpl === 'blocks') {
+      body = headHTML(d, L, {}) +
+        '<div class="cv-body">' +
+          '<div class="cv-main">' + sum + exp + edu + pr + '</div>' +
+          '<aside class="cv-side">' + sk + lg + co + '</aside>' +
+        '</div>';
+    } else if (tpl === 'timeline') {
+      body = '<header class="cv-head"><div class="cv-head-main">' +
+          '<h1 class="cv-name">' + esc(has(d.name) ? d.name : L.name) + '</h1>' +
+          '<p class="cv-role">' + esc(has(d.title) ? d.title : L.role) + '</p></div>' +
+          contactList(d) + '</header>' +
+        '<div class="cv-body">' + sum + exp + edu + sk + lg + co + pr + '</div>';
+    } else if (tpl === 'elegant') {
+      body = headHTML(d, L, { photoFirst: false }) +
+        '<div class="cv-body">' + sum + exp + edu + sk + lg + co + pr + '</div>';
+    } else if (tpl === 'academic') {
+      body = headHTML(d, L, {}) +
+        '<div class="cv-body">' + sum + edu + exp + sk + lg + co + pr + '</div>';
     } else {
-      mainParts = sum + exp + edu + sk + lg + co + pr;
-      sideParts = '';
-      bodyClass = 'one';
+      body = headHTML(d, L, {}) + '<div class="cv-body">' + sum + exp + edu + sk + lg + co + pr + '</div>';
     }
 
-    var body = '<div class="cv-body ' + bodyClass + '">' +
-      '<div class="cv-main">' + mainParts + '</div>' +
-      (sideParts ? '<aside class="cv-side">' + sideParts + '</aside>' : '') +
-      '</div>';
-
     return '<div class="cv cv--' + tpl + '" style="--ac:' + p.ac + ';--acd:' + p.acd + ';--acs:' + p.acs + '" dir="' + dir + '">' +
-      headerHTML(d, L, tpl) + body + signHTML(L) + '</div>';
+      body + signHTML(L) + '</div>';
+  }
+
+  function cvHTML() {
+    return cvHTMLFor(S.template, isDemo() ? SAMPLE : S.data, S.lang, palette());
   }
 
   function render() {
@@ -536,29 +559,14 @@
   window.addEventListener('resize', function () { fit(); fitSheet(); });
 
   /* ---------- templates / palettes ---------- */
-  function miniHTML(id) {
-    if (id === 'modern') {
-      return '<div class="mini"><div class="m-band"></div><div class="m-cols"><div class="m-col">' +
-        '<div class="m-row w40"></div><div class="m-row"></div><div class="m-row"></div><div class="m-row w60"></div></div>' +
-        '<div class="m-col side"><div class="m-row"></div><div class="m-row w60"></div></div></div></div>';
-    }
-    if (id === 'classic') {
-      return '<div class="mini mini--classic"><div class="m-band"></div><div class="m-row w40" style="margin:0 auto"></div>' +
-        '<div class="m-row"></div><div class="m-row"></div><div class="m-row w60"></div><div class="m-row"></div><div class="m-row w40"></div></div>';
-    }
-    if (id === 'creative') {
-      return '<div class="mini mini--creative"><div class="m-band"></div><div class="m-row w60"></div>' +
-        '<div class="m-row"></div><div class="m-row"></div><div class="m-row w40"></div><div class="m-row w60"></div></div>';
-    }
-    return '<div class="mini mini--minimal"><div class="m-band"></div><div class="m-row w40"></div>' +
-      '<div class="m-row"></div><div class="m-row"></div><div class="m-row w60"></div><div class="m-row"></div></div>';
-  }
-
   function renderTemplates() {
     var grid = document.getElementById('tplGrid');
+    var pal = palette();
     grid.innerHTML = TEMPLATES.map(function (t) {
       return '<button type="button" class="tpl ' + (S.template === t.id ? 'is-on' : '') + '" data-tpl="' + t.id + '">' +
-        '<span class="tpl-thumb">' + miniHTML(t.id) + '</span>' +
+        '<span class="tpl-thumb"><span class="tpl-scale"><div class="cv-page">' +
+          cvHTMLFor(t.id, isDemo() ? SAMPLE : S.data, S.lang, pal) +
+        '</div></span></span>' +
         '<span class="tpl-name">' + t.name + '</span></button>';
     }).join('');
     var seg = document.getElementById('tplSeg');
