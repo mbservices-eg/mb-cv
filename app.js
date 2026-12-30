@@ -719,6 +719,154 @@
     });
   }
 
+
+  /* ---------- submit / modes ---------- */
+  var MODE = 'build', ORDER_CODE = '', ORDER_ID = '';
+
+  function param(k) {
+    var m = new RegExp('[?&]' + k + '=([^&]*)').exec(location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  }
+
+  function packData() {
+    var d = S.data;
+    return {
+      summary: d.summary || '',
+      experience: d.experience || [], education: d.education || [],
+      skills: d.skills || [], languages: d.languages || [],
+      courses: d.courses || [], projects: d.projects || []
+    };
+  }
+
+  function applyOrder(row) {
+    var d = row.data || {};
+    S.template = row.template || 'exec';
+    S.palette = row.palette || 'navy';
+    S.lang = row.lang || 'ar';
+    S.data.name = row.name || d.name || '';
+    S.data.title = row.role || '';
+    S.data.phone = row.phone || '';
+    S.data.email = row.email || '';
+    S.data.city = row.city || '';
+    S.data.link = row.link || '';
+    S.data.photo = row.photo || '';
+    S.data.summary = d.summary || '';
+    ['experience', 'education', 'skills', 'languages', 'courses', 'projects'].forEach(function (k) {
+      S.data[k] = Array.isArray(d[k]) ? d[k] : [];
+    });
+  }
+
+  function showConfirm(code) {
+    var el = document.getElementById('confirmScreen');
+    document.getElementById('confirmCode').textContent = code || 'MB-0000';
+    el.hidden = false;
+    document.body.classList.add('is-confirm');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }
+
+  function hideConfirm() {
+    document.getElementById('confirmScreen').hidden = true;
+    document.body.classList.remove('is-confirm');
+  }
+
+  async function submitOrder() {
+    if (MODE !== 'build') return;
+    if (isDemo()) { toast('املا اسمك ورقم موبايلك الأول 🙂'); gotoStep(0); return; }
+    var d = S.data;
+    if (!has(d.name) || !has(d.phone)) {
+      toast('الاسم ورقم الموبايل مطلوبين قبل الإرسال.');
+      gotoStep(0);
+      setTimeout(function () { var f = document.querySelector('[data-bind="' + (has(d.name) ? 'phone' : 'name') + '"]'); if (f) f.focus(); }, 400);
+      return;
+    }
+    if (!window.MB || !MB.client) { toast('النت واقع شوية — جرّب تاني بعد لحظة.'); return; }
+    var btn = document.getElementById('btnSend');
+    var old = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'بيبعت...';
+    var payload = {
+      name: d.name, role: d.title, phone: d.phone, email: d.email, city: d.city, link: d.link,
+      photo: d.photo || '', template: S.template, palette: S.palette, lang: S.lang, data: packData()
+    };
+    var r = await MB.client.rpc('cv_submit', { payload: payload });
+    btn.disabled = false; btn.innerHTML = old;
+    if (r.error) { toast('حصلت مشكلة في الإرسال — جرّب تاني.'); return; }
+    showConfirm(r.data && r.data.code);
+  }
+
+  async function saveOrder() {
+    if (!ORDER_ID || !MB.client) return;
+    var d = S.data;
+    var btn = document.getElementById('btnAdminSave');
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = 'بيحفظ...';
+    var r = await MB.client.from('cv_orders').update({
+      name: d.name, role: d.title, phone: d.phone, email: d.email, city: d.city, link: d.link,
+      photo: d.photo || '', template: S.template, palette: S.palette, lang: S.lang,
+      data: packData(), updated_at: new Date().toISOString()
+    }).eq('id', ORDER_ID);
+    btn.disabled = false; btn.textContent = old;
+    toast(r.error ? ('مش قادر أحفظ: ' + r.error.message) : 'تم الحفظ ✓');
+  }
+
+  async function setStatus(st) {
+    if (!ORDER_ID || !MB.client) return;
+    var r = await MB.client.rpc('cv_set_status', { p_id: ORDER_ID, p_status: st });
+    toast(r.error ? 'مش قادر أغيّر الحالة' : (st === 'done' ? 'اتعلّم كـ «تم» ✓' : 'اتعلّم كـ «متبعت» ✓'));
+  }
+
+  function viewOnly() {
+    document.body.classList.add('is-view');
+    document.querySelectorAll('.panel input, .panel textarea, .panel button').forEach(function (el) {
+      if (el.id === 'btnPrint' || el.closest('.download-card')) return;
+      el.disabled = true;
+    });
+    var bar = document.getElementById('adminBar');
+    bar.hidden = false;
+    document.getElementById('adminBarTxt').textContent = 'نسخة السيرة';
+    ['btnAdminSave'].forEach(function (id) { var b = document.getElementById(id); if (b) b.hidden = true; });
+    document.querySelectorAll('[data-admin-status]').forEach(function (b) { b.hidden = true; });
+    var back = bar.querySelector('a'); if (back) back.hidden = true;
+  }
+
+  async function initMode() {
+    var order = param('order'), view = param('view');
+    if (!window.MB || !MB.client) return true;
+    if (order) {
+      var s = await MB.client.auth.getSession();
+      var session = s && s.data && s.data.session;
+      if (!session) { location.href = 'admin.html'; return false; }
+      var r = await MB.client.from('cv_orders').select('*').eq('code', order).maybeSingle();
+      if (r.error || !r.data) { alert('الطلب مش موجود أو مفيش صلاحية.'); location.href = 'admin.html'; return false; }
+      applyOrder(r.data);
+      MODE = 'admin'; ORDER_CODE = r.data.code; ORDER_ID = r.data.id;
+      var bar = document.getElementById('adminBar');
+      bar.hidden = false;
+      document.getElementById('adminBarTxt').textContent = 'طلب ' + r.data.code + ' — ' + (r.data.name || 'بدون اسم');
+      var sc = document.getElementById('sendCard'); if (sc) sc.hidden = true;
+      var rs = document.querySelector('.danger-row'); if (rs) rs.hidden = true;
+    } else if (view) {
+      var r2 = await MB.client.rpc('cv_view', { p_code: view });
+      if (r2.error || !r2.data) { alert('اللينك مش صحيح.'); return false; }
+      applyOrder(r2.data);
+      MODE = 'view';
+    }
+    return true;
+  }
+
+  function initSubmitUI() {
+    var b = document.getElementById('btnSend');
+    if (b) b.addEventListener('click', submitOrder);
+    var s = document.getElementById('btnAdminSave');
+    if (s) s.addEventListener('click', saveOrder);
+    document.querySelectorAll('[data-admin-status]').forEach(function (x) {
+      x.addEventListener('click', function () { setStatus(x.getAttribute('data-admin-status')); });
+    });
+    var cp = document.getElementById('btnConfirmPdf');
+    if (cp) cp.addEventListener('click', function () { hideConfirm(); setTimeout(doPrint, 250); });
+    var cc = document.getElementById('btnConfirmClose');
+    if (cc) cc.addEventListener('click', hideConfirm);
+  }
+
   /* ---------- boot ---------- */
   function boot(isReset) {
     if (!isReset) load();
@@ -737,8 +885,12 @@
     setTimeout(function () { fit(); }, 100);
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    initSkills(); initPhoto(); initSteps(); initPrint(); initSheet(); initSuggest(); initReset();
+  document.addEventListener('DOMContentLoaded', async function () {
+    var ok = true;
+    try { ok = await initMode(); } catch (e) { ok = true; }
+    if (ok === false) return;
+    initSkills(); initPhoto(); initSteps(); initPrint(); initSheet(); initSuggest(); initReset(); initSubmitUI();
     boot();
+    if (MODE === 'view') viewOnly();
   });
 })();
