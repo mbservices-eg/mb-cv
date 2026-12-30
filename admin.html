@@ -122,8 +122,9 @@
   function fmtDate(iso) {
     try {
       var d = new Date(iso);
-      return d.toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) + ' — ' +
-             d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      var tz = { timeZone: 'Africa/Cairo' };
+      return d.toLocaleDateString('ar-EG', Object.assign({ day: '2-digit', month: 'short', year: 'numeric' }, tz)) + ' — ' +
+             d.toLocaleTimeString('ar-EG', Object.assign({ hour: '2-digit', minute: '2-digit' }, tz));
     } catch (e) { return iso || ''; }
   }
 
