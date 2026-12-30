@@ -823,9 +823,9 @@
     var bar = document.getElementById('adminBar');
     bar.hidden = false;
     document.getElementById('adminBarTxt').textContent = 'نسخة السيرة';
-    ['btnAdminSave'].forEach(function (id) { var b = document.getElementById(id); if (b) b.hidden = true; });
-    document.querySelectorAll('[data-admin-status]').forEach(function (b) { b.hidden = true; });
-    var back = bar.querySelector('a'); if (back) back.hidden = true;
+    ['btnAdminSave'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = 'none'; });
+    document.querySelectorAll('[data-admin-status]').forEach(function (b) { b.style.display = 'none'; });
+    var back = bar.querySelector('a'); if (back) back.style.display = 'none';
   }
 
   async function initMode() {
