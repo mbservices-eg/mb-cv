@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صانع السيرة الذاتية | مركز إم بي للخدمات الإلكترونية</title>
+<meta name="description" content="اعمل سيرة ذاتية احترافية في دقائق: املا بياناتك، اختار التصميم، وحمّل الـCV PDF جاهز للطباعة. مجاني من غير تسجيل.">
+<meta name="theme-color" content="#0b2140">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <img src="logo.svg" alt="MB" width="42" height="42">
+    <span class="brand-txt">
+      <b>صانع السيرة الذاتية</b>
+      <small>مركز إم بي للخدمات الإلكترونية</small>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button class="btn btn-ghost only-desktop" id="btnPreviewSheet" type="button">معاينة كبيرة</button>
+    <button class="btn btn-gold" id="btnPrintTop" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      حمّل الـCV PDF
+    </button>
+  </div>
+</header>
+
+<div class="progressline"><i id="progressBar"></i></div>
+
+<main class="app">
+
+  <!-- ============ FORM ============ -->
+  <section class="form-pane">
+
+    <nav class="steps" id="stepsNav" aria-label="خطوات">
+      <button class="step-chip is-on" data-goto="0" type="button"><i>1</i><span>بياناتك</span></button>
+      <button class="step-chip" data-goto="1" type="button"><i>2</i><span>نبذة عنك</span></button>
+      <button class="step-chip" data-goto="2" type="button"><i>3</i><span>الخبرات</span></button>
+      <button class="step-chip" data-goto="3" type="button"><i>4</i><span>التعليم</span></button>
+      <button class="step-chip" data-goto="4" type="button"><i>5</i><span>مهارات ولغات</span></button>
+      <button class="step-chip" data-goto="5" type="button"><i>6</i><span>التصميم والتحميل</span></button>
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="panel is-on" data-step="0">
+      <div class="panel-head">
+        <h2>بياناتك الأساسية</h2>
+        <p>اللي بتظهر فوق في أول الـCV. املا اللي تحبه، والباقي سيبه فاضي.</p>
+      </div>
+
+      <div class="grid2">
+        <label class="field">
+          <span>الاسم بالكامل</span>
+          <input type="text" data-bind="name" placeholder="مثال: محمد أحمد عبد الرحمن" autocomplete="name">
+        </label>
+        <label class="field">
+          <span>المسمى الوظيفي</span>
+          <input type="text" data-bind="title" placeholder="مثال: محاسب عام" autocomplete="organization-title">
+        </label>
+        <label class="field">
+          <span>رقم الموبايل</span>
+          <input type="tel" data-bind="phone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel">
+        </label>
+        <label class="field">
+          <span>الإيميل</span>
+          <input type="email" data-bind="email" placeholder="name@email.com" inputmode="email" autocomplete="email" dir="ltr">
+        </label>
+        <label class="field">
+          <span>المدينة</span>
+          <input type="text" data-bind="city" placeholder="مثال: الجيزة، مصر" autocomplete="address-level2">
+        </label>
+        <label class="field">
+          <span>لينك (لينكدإن / فيسبوك / بورتفوليو)</span>
+          <input type="text" data-bind="link" placeholder="linkedin.com/in/username" dir="ltr">
+        </label>
+      </div>
+
+      <div class="photo-row">
+        <div class="photo-pick">
+          <div class="photo-frame" id="photoFrame"><span>صورتك<br><small>اختياري</small></span></div>
+          <div class="photo-actions">
+            <label class="btn btn-soft btn-sm">
+              اختار صورة
+              <input type="file" id="photoInput" accept="image/*" hidden>
+            </label>
+            <button class="btn btn-line btn-sm" id="photoRemove" type="button">شيلها</button>
+          </div>
+        </div>
+        <p class="hint">صورة شخصية واضحة بتبقى أشيك. لو مش عايز، سيبها فاضية والتصميم هيبقى حلو من غيرها.</p>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" data-step="1">
+      <div class="panel-head">
+        <h2>نبذة عنك</h2>
+        <p>٣ أو ٤ سطور بتقول مين انت وشغلك. دي أول حاجة اللي بيقرا الـCV بيشوفها.</p>
+      </div>
+      <label class="field">
+        <span>الملخص المهني</span>
+        <textarea data-bind="summary" rows="5" placeholder="مثال: محاسب خبرة ٦ سنوات في شركات المقاولات، متخصص في الحسابات الختامية والإقرارات الضريبية، وبدير فريق من ٣ محاسبين."></textarea>
+        <em class="count" data-count-for="summary">0 حرف</em>
+      </label>
+      <div class="suggest">
+        <p>مش عارف تكتب إيه؟ جرّب واحدة من دول وعدّلها:</p>
+        <div class="suggest-list" id="summarySuggest"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="panel" data-step="2">
+      <div class="panel-head">
+        <h2>الخبرات العملية</h2>
+        <p>ابدأ بأحدث وظيفة. لو لسه مبتدئ، اكتب أي تدريب أو شغل حر عملته.</p>
+      </div>
+      <div class="repeater" id="expList"></div>
+      <button class="btn btn-add" type="button" data-add="experience">+ ضيف خبرة</button>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="panel" data-step="3">
+      <div class="panel-head">
+        <h2>التعليم</h2>
+        <p>المؤهل الدراسي، والجامعة أو المدرسة، وسنة التخرج.</p>
+      </div>
+      <div class="repeater" id="eduList"></div>
+      <button class="btn btn-add" type="button" data-add="education">+ ضيف مؤهل</button>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="panel" data-step="4">
+      <div class="panel-head">
+        <h2>المهارات واللغات</h2>
+        <p>اكتب المهارة واضغط Enter أو الفاصلة (،) لإضافتها.</p>
+      </div>
+      <label class="field">
+        <span>المهارات</span>
+        <div class="chips" id="skillsChips"></div>
+        <input type="text" id="skillInput" placeholder="مثال: Excel، تحليل مالي، إدارة فريق" autocomplete="off">
+        <em class="count">اضغط Enter بعد كل مهارة</em>
+      </label>
+
+      <h3 class="sub-title">اللغات</h3>
+      <div class="repeater" id="langList"></div>
+      <button class="btn btn-add" type="button" data-add="languages">+ ضيف لغة</button>
+
+      <h3 class="sub-title">دورات وشهادات <small>(اختياري)</small></h3>
+      <div class="repeater" id="courseList"></div>
+      <button class="btn btn-add" type="button" data-add="courses">+ ضيف دورة</button>
+
+      <h3 class="sub-title">مشاريع أو أعمال <small>(اختياري)</small></h3>
+      <div class="repeater" id="projList"></div>
+      <button class="btn btn-add" type="button" data-add="projects">+ ضيف مشروع</button>
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="panel" data-step="5">
+      <div class="panel-head">
+        <h2>اختار التصميم وحمّل</h2>
+        <p>٤ تصاميم جاهزة. دوس على أي واحد وشوفه بيتغير في المعاينة على طول.</p>
+      </div>
+
+      <div class="tpl-grid" id="tplGrid"></div>
+
+      <h3 class="sub-title">لون التصميم</h3>
+      <div class="swatches" id="swatches"></div>
+
+      <h3 class="sub-title">لغة الـCV</h3>
+      <div class="segmented" id="langSeg">
+        <button type="button" data-lang="ar" class="is-on">عربي</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+      <p class="hint">لو اخترت English، عناوين الأقسام والاتجاه بيتحولوا للإنجليزي. بياناتك بتفضل زي ما كتبتها.</p>
+
+      <div class="download-card">
+        <div>
+          <b>جاهز؟ نزّل الـCV</b>
+          <p>هيفتح مربع الطباعة، اختار <b>«حفظ كـ PDF»</b> (Save as PDF) ومقاس A4.</p>
+        </div>
+        <button class="btn btn-gold btn-lg" id="btnPrint" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          حمّل الـCV PDF
+        </button>
+      </div>
+
+      <div class="danger-row">
+        <button class="btn btn-line btn-sm" id="btnReset" type="button">امسح البيانات وابدأ من جديد</button>
+        <span class="hint" id="saveState">بيتحفظ تلقائي على جهازك</span>
+      </div>
+    </section>
+
+    <div class="form-nav">
+      <button class="btn btn-line" id="btnPrev" type="button">السابق</button>
+      <span class="form-count" id="stepCount">خطوة ١ من ٦</span>
+      <button class="btn btn-primary" id="btnNext" type="button">التالي</button>
+    </div>
+  </section>
+
+  <!-- ============ PREVIEW ============ -->
+  <section class="preview-pane">
+    <div class="preview-bar">
+      <div class="segmented small" id="tplSeg"></div>
+      <button class="btn btn-soft btn-sm only-mobile" id="btnSheet" type="button">معاينة</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="demo-badge" id="demoBadge">معاينة تجريبية — ابدأ الكتابة وهتتغيّر</div>
+      <div class="scale" id="scale">
+        <div class="cv-page" id="cvPage"></div>
+      </div>
+    </div>
+    <p class="stage-note only-desktop">معاينة مباشرة بمقاس A4 · بيتحدّث وأنت بتكتب</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-in">
+    <img src="logo.svg" alt="" width="34" height="34">
+    <div>
+      <b>مركز إم بي للخدمات الإلكترونية</b>
+      <span>MR Basem Wageih</span>
+    </div>
+    <a class="foot-link" href="https://mbservices-eg.github.io/" target="_blank" rel="noopener">الموقع الرئيسي</a>
+  </div>
+</footer>
+
+<!-- mobile fullscreen preview -->
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-top">
+    <button class="sheet-x" id="sheetClose" type="button" aria-label="إغلاق">✕</button>
+    <span>معاينة الـCV</span>
+    <button class="btn btn-gold btn-sm" id="btnPrintSheet" type="button">تحميل PDF</button>
+  </div>
+  <div class="sheet-body"><div class="sheet-scale" id="sheetScale"><div class="cv-page" id="cvPageSheet"></div></div></div>
+</div>
+
+<button class="fab only-mobile" id="btnFabPreview" type="button">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  معاينة الـCV
+</button>
+
+<div id="printRoot" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
