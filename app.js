@@ -15,10 +15,10 @@
 
   var TEMPLATES = [
     { id: 'exec',     name: 'تنفيذي' },
-    { id: 'bold',     name: 'هيدر عريض' },
-    { id: 'timeline', name: 'تايم لاين' },
-    { id: 'elegant',  name: 'مينيمال راقي' },
-    { id: 'blocks',   name: 'بلوكات' },
+    { id: 'bold',     name: 'ترويسة عريضة' },
+    { id: 'timeline', name: 'مسار زمني' },
+    { id: 'elegant',  name: 'بسيط راقٍ' },
+    { id: 'blocks',   name: 'أقسام ملوّنة' },
     { id: 'academic', name: 'أكاديمي' }
   ];
 
