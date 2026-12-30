@@ -78,6 +78,7 @@
         <input id="admPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
       </div>
       <button class="adm-btn gold" id="loginBtn" type="submit" style="width:100%;padding:13px">دخول</button>
+      <p style="text-align:center;margin:12px 0 0"><a href="#" id="btnForgot" style="color:#12459c;font-size:12.5px;text-decoration:none">نسيت كلمة السر؟</a></p>
     </form>
   </section>
 
@@ -185,6 +186,15 @@
     me = r.data.user;
     $('admPass').value = '';
     await enter();
+  });
+
+  $('btnForgot').addEventListener('click', async function (e) {
+    e.preventDefault();
+    var em = $('admEmail').value.trim();
+    if (!em) { msg($('loginMsg'), 'اكتب الإيميل الأول وبعدها اضغط «نسيت كلمة السر».', 'err'); return; }
+    var r = await MB.client.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    if (r.error) { msg($('loginMsg'), 'مش قادر أبعت لينك الاستعادة: ' + r.error.message, 'err'); return; }
+    msg($('loginMsg'), 'بعتنا لينك استعادة كلمة السر على الإيميل ده.', 'ok');
   });
 
   $('statusChips').addEventListener('click', function (e) {
