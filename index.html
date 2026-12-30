@@ -14,6 +14,18 @@
 </head>
 <body>
 
+
+<div class="adminbar" id="adminBar" hidden>
+  <div class="adminbar-in">
+    <span id="adminBarTxt">وضع الإدارة</span>
+    <div class="adminbar-actions">
+      <button class="btn btn-gold btn-sm" id="btnAdminSave" type="button">حفظ التعديلات</button>
+      <button class="btn btn-line btn-sm" data-admin-status="done" type="button">تم</button>
+      <button class="btn btn-line btn-sm" data-admin-status="sent" type="button">متبعت</button>
+      <a class="btn btn-line btn-sm" href="admin.html">كل الطلبات</a>
+    </div>
+  </div>
+</div>
 <header class="topbar">
   <a class="brand" href="./">
     <img src="logo.svg" alt="MB" width="42" height="42">
@@ -178,6 +190,17 @@
       </div>
       <p class="hint">لو اخترت English، عناوين الأقسام والاتجاه بيتحولوا للإنجليزي. بياناتك بتفضل زي ما كتبتها.</p>
 
+      <div class="send-card" id="sendCard">
+        <div>
+          <b>ابعت طلبك للمركز</b>
+          <p>هنستلم بياناتك ونراجعها ونظبّطلك السيرة على أعلى مستوى، وبعدها نتواصل معاك على رقمك.</p>
+        </div>
+        <button class="btn btn-gold btn-lg" id="btnSend" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-8 16-2-6-6-2Z"/></svg>
+          إرسال الطلب
+        </button>
+      </div>
+
       <div class="download-card">
         <div>
           <b>جاهز؟ نزّل الـCV</b>
@@ -247,6 +270,26 @@
 <div id="printRoot" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
+
+<!-- شاشة التأكيد بعد الإرسال -->
+<div class="confirm" id="confirmScreen" hidden>
+  <div class="confirm-card">
+    <div class="ok-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>
+    </div>
+    <h2>وصلنا طلبك</h2>
+    <p class="confirm-sub">احتفظ برقم الطلب ده، وهنستخدمه في المتابعة.</p>
+    <div class="confirm-code" id="confirmCode">MB-0000</div>
+    <p class="confirm-note">هنتواصل معاك في أقرب وقت على الرقم اللي كتبته.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-gold" id="btnConfirmPdf" type="button">حمّل نسخة مبدئية</button>
+      <button class="btn btn-line" id="btnConfirmClose" type="button">رجوع للتعديل</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="sb.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
